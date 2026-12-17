@@ -43,6 +43,15 @@ app.use('/uploads', express.static(UPLOADS_DIR, {
 app.use(express.json());
 app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(",").filter(Boolean).length ? process.env.CLIENT_ORIGIN.split(",") : "*" }));
 
+app.use(async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await connectDB();
+    next();
+  } catch {
+    return res.status(500).json({ message: "Server Error", success: false });
+  }
+});
+
 app.get('/', (req, res) => {
   res.json({ message: 'Social App API is running ', docs: '/docs', status: 'Ready' });
 });

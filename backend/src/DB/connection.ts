@@ -10,7 +10,7 @@ export async function connectDB() {
   if (cached.conn) return cached.conn;
 
   cached.promise ??= mongoose.connect(DB_URI, { bufferCommands: false }).then(async (m) => {
-    // bufferCommands مقفول: نستنى الـ models تخلص init قبل أي query
+
     await Promise.all(Object.values(m.models).map((model) => model.init().catch((e) => console.log("index:", e.message))));
     console.log("DB Connected successfully");
     return m;
