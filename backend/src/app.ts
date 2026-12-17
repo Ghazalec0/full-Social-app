@@ -130,4 +130,8 @@ export async function bootstrap() {
   }
 }
 
+if (process.env.VERCEL) {
+  connectDB().catch((err) => console.error(err));
+}
+
 export default app;
