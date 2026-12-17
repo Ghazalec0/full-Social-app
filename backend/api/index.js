@@ -1,7 +1,7 @@
-import app from '../dist/app.controller.js';
-import { connectDB } from '../dist/DB/connection.js';
+import app from "../src/app.controller";
+import { connectDB } from "../src/DB/connection";
 
-export default async function handler(req, res) {
-  await connectDB();
-  return (app.default ?? app)(req, res);
-}
+
+connectDB().catch((err) => console.error(err));
+
+export default app;
