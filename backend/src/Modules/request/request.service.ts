@@ -86,12 +86,12 @@ if (userFriendExist) throw new BadRequestException('you are already friends');
       this.requestRepository.getAll({ receiver: userId } as any, {}, { sort: { createdAt: -1 }, populate: { path: 'sender', select: PUBLIC_USER } }),
       this.requestRepository.getAll({ sender: userId } as any, {}, { sort: { createdAt: -1 }, populate: { path: 'receiver', select: PUBLIC_USER } }),
     ]);
-    return { incoming, outgoing };
+    return { incoming: incoming.filter((r: any) => r.sender), outgoing: outgoing.filter((r: any) => r.receiver) };
   }
 
  async updateFriend(userId: string, friendId: string, data: { closeFriend?: boolean; relationship?: string | null }) {
     const update: any = {};
-    if (data.closeFriend !== undefined) update.closeFriend = data.closeFriend;
+    if (data.closeFriend !== undefined) update[data.closeFriend ? "$addToSet" : "$pull"] = { closeBy: userId };
     if (data.relationship === null) update.$unset = { relationship: 1 };
     else if (data.relationship) update.relationship = data.relationship;
     const doc = await this.userFriendRepository.updateOne(

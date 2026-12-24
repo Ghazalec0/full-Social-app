@@ -7,3 +7,4 @@ export * from './user-friend.interface';
 export * from './notification.interface';
 export * from './story.interface';
 export * from './block.interface';
+export * from './reel.interface';

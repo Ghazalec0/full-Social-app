@@ -48,4 +48,8 @@ export enum NOTIFICATION_TYPE {
   mention = "mention",
   share = "share",
   group = "group",
+  storyReaction = "story_reaction",
+  reelReaction = "reel_reaction",
+  reelComment = "reel_comment",
+  storyReply = "story_reply",
 }

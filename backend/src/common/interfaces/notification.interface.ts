@@ -7,5 +7,7 @@ export interface INotification {
   type: NOTIFICATION_TYPE;
   post?: Types.ObjectId;
   comment?: Types.ObjectId;
+  story?: Types.ObjectId;
+  reel?: Types.ObjectId;
   read: boolean;
 }

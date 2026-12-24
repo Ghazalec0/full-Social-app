@@ -61,7 +61,9 @@ export class PostService {
   async getOne(postId: string, me: string) {
     await this.findVisible(postId, me);
     const post = await this.postRepository.getOne({ _id: postId }, {}, { populate: POPULATE });
-    return (await this.view([post], me))[0];
+    const [viewed] = await this.view([post], me);
+    if (!viewed) throw new NotFoundException("Post not found"); // صاحب البوست اتمسح
+    return viewed;
   }
 
   // يضيف myReaction و saved و أكتر reactions لكل بوست
@@ -74,12 +76,13 @@ export class PostService {
     ]);
     const saved = new Set((user?.savedPosts ?? []).map(String));
     const allowed = new Set([me, ...friends.map(String)]);
-    return posts.map((p) => {
+    return posts.filter((p) => p.userId).map((p) => {
       const own = reactions.filter((r) => String(r.refId) === String(p._id));
       const tally = new Map<number, number>();
       own.forEach((r) => tally.set(r.reaction, (tally.get(r.reaction) ?? 0) + 1));
       const json = p.toObject();
       // منسربش بوست friends-only عن طريق الشير
+      if (json.sharedPost && !json.sharedPost.userId) json.sharedPost = null; // البوست الأصلي صاحبه اتمسح
       const shared = json.sharedPost;
       if (shared?.privacy === "friends" && !allowed.has(String(shared.userId?._id))) json.sharedPost = null;
       return {

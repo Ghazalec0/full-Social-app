@@ -6,3 +6,5 @@ export {default as userController} from './User/user.controller';
 export {default as chatController} from './chat/chat.controller';
 export {default as notificationController} from './Notification/notification.controller';
 export {default as storyController} from './Story/story.controller';
+
+export {default as reelController} from './Reel/reel.controller';

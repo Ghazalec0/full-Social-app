@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { IMAGE_TYPES } from "../../utils/multer.utils";
+import { MEDIA_TYPES } from "../../utils/multer.utils";
 import { S3_BUCKET_NAME } from "../../../config";
 import {ICloudProvider} from "../cloud.interface";
 import {DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client} from "@aws-sdk/client-s3";
@@ -48,7 +48,7 @@ export class S3CloudProvider implements ICloudProvider {
 // 2. multer for upload file into storage [hard disk, (ram) memory]
 
 async uploadFile(file: Express.Multer.File, path: string): Promise<{ url: string; key: string }> {
-    const key = `social-app-c45-g3/${path}/${randomUUID()}${IMAGE_TYPES[file.mimetype] ?? ""}`;
+    const key = `social-app-c45-g3/${path}/${randomUUID()}${MEDIA_TYPES[file.mimetype] ?? ""}`;
     await this.client.send(new PutObjectCommand({
         Bucket: S3_BUCKET_NAME,
         Key: key,

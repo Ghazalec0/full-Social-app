@@ -8,6 +8,8 @@ const schema = new Schema<INotification>(
     type: { type: String, enum: Object.values(NOTIFICATION_TYPE), required: true },
     post: { type: Schema.Types.ObjectId, ref: "Post" },
     comment: { type: Schema.Types.ObjectId, ref: "Comment" },
+    story: { type: Schema.Types.ObjectId, ref: "Story" },
+    reel: { type: Schema.Types.ObjectId, ref: "Reel" },
     read: { type: Boolean, default: false },
   },
   { timestamps: true },

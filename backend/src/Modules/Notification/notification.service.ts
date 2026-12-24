@@ -15,24 +15,33 @@ const TEXT: Record<NOTIFICATION_TYPE, string> = {
   mention: "mentioned you",
   share: "shared your post",
   group: "added you to a group",
+  story_reaction: "reacted to your story",
+  reel_reaction: "reacted to your reel",
+  reel_comment: "commented on your reel",
+  story_reply: "replied to your story",
 };
+
+// اللي بيتعرض جوه الإشعار كمعاينة (مقتطف من البوست/التعليق/الستوري/الريل)
+const PREVIEW = [
+  { path: "sender", select: PUBLIC_USER },
+  { path: "post", select: "content attachments" },
+  { path: "comment", select: "content" },
+  { path: "story", select: "text image" },
+  { path: "reel", select: "caption thumbnail" },
+];
+
+type Extra = { post?: any; comment?: any; story?: any; reel?: any };
+const SINGLETON = [NOTIFICATION_TYPE.reaction, NOTIFICATION_TYPE.friendRequest, NOTIFICATION_TYPE.storyReaction, NOTIFICATION_TYPE.reelReaction];
 
 class NotificationService {
   constructor(private readonly repository: NotificationRepository) {}
 
-  async notify(
-    type: NOTIFICATION_TYPE,
-    sender: Types.ObjectId | string,
-    recipient: Types.ObjectId | string,
-    extra: { post?: any; comment?: any } = {},
-  ) {
+  async notify(type: NOTIFICATION_TYPE, sender: Types.ObjectId | string, recipient: Types.ObjectId | string, extra: Extra = {}) {
     if (String(sender) === String(recipient) || (await isBlockedBetween(sender, recipient))) return;
     // منكررش نفس الإشعار لو اليوزر شال وحط الرياكت تاني
-    if (type === NOTIFICATION_TYPE.reaction || type === NOTIFICATION_TYPE.friendRequest) {
-      await this.repository.deleteMany({ type, sender, recipient, ...extra } as any);
-    }
+    if (SINGLETON.includes(type)) await this.repository.deleteMany({ type, sender, recipient, ...extra } as any);
     const doc = await this.repository.create({ type, sender, recipient, ...extra } as any);
-    const full = await doc.populate("sender", PUBLIC_USER);
+    const full = await doc.populate(PREVIEW);
     emitTo(String(recipient), "notification", full);
 
     const user = await userRepo.getOne({ _id: recipient });
@@ -43,20 +52,29 @@ class NotificationService {
     }
   }
 
+  // ?page=1 &unread=true >> "عرض الإشعارات السابقة" بتجيب الصفحة اللي بعدها
   async list(userId: string, query: any) {
-    const items = await this.repository.getAll(
-      { recipient: userId } as any,
-      {},
-      { sort: { createdAt: -1 }, ...pageOf(query, 20), populate: { path: "sender", select: PUBLIC_USER } },
-    );
+    const page = pageOf(query, 15);
+    const filter: any = { recipient: userId };
+    if (query.unread === "true") filter.read = false;
+    const rows = await this.repository.getAll(filter, {}, { sort: { createdAt: -1 }, ...page, populate: PREVIEW });
     const unread = await this.repository.count({ recipient: userId, read: false } as any);
-    return { items, unread };
+    return { items: rows.filter((n: any) => n.sender), unread, hasMore: rows.length === page.limit };
   }
 
-  async markRead(userId: string, id?: string) {
-    if (!id) return this.repository.updateMany({ recipient: userId } as any, { read: true });
-    const doc = await this.repository.updateOne({ _id: id, recipient: userId } as any, { read: true });
-    if (!doc) throw new NotFoundException("notification not found");
+  async setRead(userId: string, read: boolean, ids?: string[]) {
+    const filter: any = { recipient: userId };
+    if (ids) filter._id = { $in: ids };
+    await this.repository.updateMany(filter, { read });
+  }
+
+  // scope=all | read (بيمسح المقروء بس) أو ids محددة
+  async remove(userId: string, opts: { ids?: string[]; scope?: string }) {
+    const filter: any = { recipient: userId };
+    if (opts.ids) filter._id = { $in: opts.ids };
+    else if (opts.scope === "read") filter.read = true;
+    else if (opts.scope !== "all") throw new NotFoundException("nothing to delete");
+    await this.repository.deleteMany(filter);
   }
 }
 

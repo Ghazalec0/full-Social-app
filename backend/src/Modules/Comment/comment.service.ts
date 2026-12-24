@@ -63,7 +63,7 @@ class CommentService {
       { sort: { createdAt: 1 }, populate: { path: "userId", select: PUBLIC_USER } },
     );
     return Promise.all(
-      comments.map(async (c) => {
+      comments.filter((c: any) => c.userId).map(async (c) => {
         const [mine, repliesCount] = await Promise.all([
           UserReaction.findOne({ onModel: ON_MODEL.Comment, refId: c._id, userId: me }),
           this.commentRepository.count({ parentId: c._id }),

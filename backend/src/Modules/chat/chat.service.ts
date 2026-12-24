@@ -52,7 +52,9 @@ export class ChatService {
   async list(userId: Types.ObjectId) {
     const blocked = (await getBlockedIds(userId)).map(String);
     const all: any[] = await this.chatRepository.getAll({ participants: userId } as any, {}, { populate: CHAT_POPULATE });
-    const chats = all.filter((c) => c.chatType === ChatType.GROUP || !c.participants.some((p: any) => blocked.includes(String(p._id))));
+    // يوزر اتمسح >> participants فيها null: الشات الخاص بيتخفي، والجروب بيشيل العضو المحذوف
+    const chats = all
+      .filter((c) => c.chatType === ChatType.GROUP || (c.participants.every(Boolean) && !c.participants.some((p: any) => blocked.includes(String(p._id)))));
     const rows = await Promise.all(
       chats.map(async (chat) => {
         const visible = { chat: chat._id, "deleteFor.user": { $ne: userId } };
@@ -60,8 +62,10 @@ export class ChatService {
           this.messageRepository.getOne(visible as any, {}, { sort: { createdAt: -1 }, populate: SENDER }),
           this.messageRepository.count({ ...visible, sender: { $ne: userId }, "readBy.user": { $ne: userId } } as any),
         ]);
-        const online = chat.participants.filter((p: any) => !userId.equals(p._id) && isOnline(String(p._id))).map((p: any) => p._id);
-        return { ...chat.toObject(), lastMessage, unread, online };
+        const online = chat.participants.filter((p: any) => p && !userId.equals(p._id) && isOnline(String(p._id))).map((p: any) => p._id);
+        const obj = chat.toObject();
+        obj.participants = obj.participants.filter(Boolean);
+        return { ...obj, lastMessage, unread, online };
       }),
     );
     const time = (c: any) => new Date(c.lastMessage?.createdAt ?? c.updatedAt).getTime();

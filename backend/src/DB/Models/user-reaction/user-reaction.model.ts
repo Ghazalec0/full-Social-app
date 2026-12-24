@@ -11,6 +11,8 @@ const schema = new Schema<IUserReaction>(
       enum: ON_MODEL,
     },
     reaction: { type: Number, enum: SYS_REACTION, default: SYS_REACTION.like },
+    // تفاعلات الستوري بتتمسح لوحدها مع انتهاء الستوري (TTL)
+    expiresAt: { type: Date, expires: 0 },
   },
   { timestamps: true },
 );

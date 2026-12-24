@@ -75,7 +75,7 @@ class UserService {
     return (id: string) => {
       if (id === me) return { relation: "self" };
       const f = friendships.find((x) => String(x.user) === id || String(x.friend) === id);
-      if (f) return { relation: "friends", closeFriend: f.closeFriend, relationship: f.relationship ?? null };
+      if (f) return { relation: "friends", closeFriend: !!(f as any).closeBy?.some((x: any) => String(x) === me), relationship: f.relationship ?? null };
       const r = requests.find((x) => String(x.sender) === id || String(x.receiver) === id);
       if (r) return { relation: String(r.sender) === me ? "sent" : "received", requestId: r._id };
       return { relation: "none" };

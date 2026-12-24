@@ -7,6 +7,7 @@ const schema = new Schema<IUserFriend>({
   friend: { type: Schema.Types.ObjectId, ref: "User", required: true },
   relationship: { type: String, enum: Object.values(SUS_USER_RELATION) },
   closeFriend: { type: Boolean, default: false },
+  closeBy: [{ type: Schema.Types.ObjectId, ref: "User" }],
 }, { timestamps: true });
 
 export const UserFriend = model<IUserFriend>('UserFriend', schema);
