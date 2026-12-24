@@ -5,6 +5,8 @@ import { Post } from "../lib/types";
 import { PostCard } from "../components/PostCard";
 import { Composer } from "../components/Composer";
 import { Stories } from "../components/Stories";
+import { Suggestions } from "../components/Suggestions";
+import { ReelsCarousel } from "../components/ReelsCarousel";
 import { Empty, Skeleton } from "../components/ui";
 import { Link } from "react-router-dom";
 import { useI18n } from "../lib/i18n";
@@ -26,7 +28,8 @@ export function usePosts(query: string) {
   return { posts, setPosts, more, load: () => load(false), error };
 }
 
-export function PostList({ query, empty, compose }: { query: string; empty: React.ReactNode; compose?: boolean }) {
+export function PostList({ query, empty, compose, afterCompose }: { query: string; empty: React.ReactNode; compose?: boolean; afterCompose?: React.ReactNode }) {
+  const { tErr } = useI18n();
   const { posts, setPosts, more, load, error } = usePosts(query);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -38,10 +41,11 @@ export function PostList({ query, empty, compose }: { query: string; empty: Reac
   return (
     <>
       {compose && <Composer onPost={(p) => setPosts((l) => [p, ...(l ?? [])])} />}
-      {error && <div className="note err">{error}</div>}
+      {afterCompose}
+      {error && <div className="note err">{tErr(error)}</div>}
       {posts === null && <Skeleton />}
       {posts?.length === 0 && !error && empty}
-      {posts?.map((p) => <PostCard key={p._id} post={p} onDelete={(id) => setPosts((l) => l!.filter((x) => x._id !== id))} onShared={(s) => setPosts((l) => (compose ? [s, ...(l ?? [])] : l))} />)}
+      {posts?.filter((p) => p?.userId).map((p) => <PostCard key={p._id} post={p} onDelete={(id) => setPosts((l) => l!.filter((x) => x._id !== id))} onShared={(s) => setPosts((l) => (compose ? [s, ...(l ?? [])] : l))} />)}
       <div ref={end} />
     </>
   );
@@ -52,7 +56,8 @@ export function Home() {
   return (
     <>
       <Stories />
-      <PostList query="scope=feed" compose empty={<Empty title={t("Your feed is quiet")}><p className="muted">{t("Add friends or look around Explore to fill it up.")}</p><Link to="/explore" className="btn sm"><Compass size={16} />{t("Explore")}</Link></Empty>} />
+      <Suggestions inline className="narrow-only" />
+      <PostList query="scope=feed" compose afterCompose={<ReelsCarousel />} empty={<Empty title={t("Your feed is quiet")}><p className="muted">{t("Add friends or look around Explore to fill it up.")}</p><Link to="/explore" className="btn sm"><Compass size={16} />{t("Explore")}</Link></Empty>} />
     </>
   );
 }
@@ -61,6 +66,7 @@ export function Explore() {
   return (
     <>
       <h1 className="page-title">{t("Explore")}</h1>
+      <Suggestions inline />
       <PostList query="scope=explore" empty={<Empty title={t("Nothing to explore yet")}><p className="muted">{t("Public posts from everyone show up here.")}</p></Empty>} />
     </>
   );
@@ -76,10 +82,10 @@ export function Saved() {
 }
 
 export function PostPage({ id }: { id: string }) {
-  const { t } = useI18n();
+  const { t, tErr } = useI18n();
   const [post, setPost] = useState<Post | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { api<Post>(`/post/${id}`).then(setPost).catch((e) => setError(e.status === 404 ? "This post doesn't exist or you can't see it." : e.message)); }, [id]);
-  if (error) return <Empty title={t(error)}><Link className="btn sm" to="/">{t("Back home")}</Link></Empty>;
+  if (error) return <Empty title={tErr(error)}><Link className="btn sm" to="/">{t("Back home")}</Link></Empty>;
   return post ? <PostCard post={post} open /> : <Skeleton n={1} />;
 }

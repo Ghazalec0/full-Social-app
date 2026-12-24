@@ -56,7 +56,7 @@ function Field({ postId, parentId, placeholder, onDone, autoFocus }: { postId: s
 function Item({ c, postId, postOwner, depth, onRemove }: { c: Comment; postId: string; postOwner: string; depth: number; onRemove: (id: string) => void }) {
   const { me } = useAuth();
   const { run } = useLive();
-  const { t, lang } = useI18n();
+  const { t, lang, n } = useI18n();
   const [item, setItem] = useState(c);
   const [replies, setReplies] = useState<Comment[] | null>(null);
   const [replying, setReplying] = useState(false);
@@ -83,23 +83,23 @@ function Item({ c, postId, postOwner, depth, onRemove }: { c: Comment; postId: s
           {editing !== null ? (
             <div className="row"><input dir="auto" value={editing} onChange={(e) => setEditing(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} autoFocus /><button className="btn sm" onClick={save}>{t("Save")}</button></div>
           ) : (
-            item.content && <p dir="auto">{item.content}</p>
+            item.content && <p>{item.content}</p>
           )}
           {item.attachment && <img className="comment-img" src={media(item.attachment)} alt="" />}
         </div>
         <div className="meta">
           <button className={item.myReaction !== null ? "on" : ""} onClick={() => react(item.myReaction === null ? 1 : item.myReaction)}>
-            {item.myReaction !== null ? REACTIONS[item.myReaction]!.emoji : t("Like")}
+            {item.myReaction !== null ? REACTIONS[item.myReaction]?.emoji ?? "👍" : t("Like")}
           </button>
           <button onClick={() => setReplying(!replying)}>{t("Reply")}</button>
-          {item.reactionsCount > 0 && <span>❤️ {item.reactionsCount}</span>}
+          {item.reactionsCount > 0 && <span>❤️ {n(item.reactionsCount)}</span>}
           <span>{ago(item.createdAt, lang)}</span>
           {item.userId._id === me?._id && <button aria-label={t("Edit comment")} onClick={() => setEditing(item.content ?? "")}><Pencil size={12} /></button>}
           {(item.userId._id === me?._id || postOwner === me?._id) && <button aria-label={t("Delete comment")} onClick={remove}><Trash2 size={12} /></button>}
         </div>
         {count > 0 && replies === null && <button className="more" onClick={loadReplies}>{count > 1 ? t("View {n} replies", { n: count }) : t("View {n} reply", { n: count })}</button>}
         <AnimatePresence>
-          {replies?.map((r) => <Item key={r._id} c={r} postId={postId} postOwner={postOwner} depth={depth + 1} onRemove={(id) => { setReplies(replies.filter((x) => x._id !== id)); setCount(count - 1); }} />)}
+          {replies?.filter((r) => r?.userId).map((r) => <Item key={r._id} c={r} postId={postId} postOwner={postOwner} depth={depth + 1} onRemove={(id) => { setReplies(replies.filter((x) => x._id !== id)); setCount(count - 1); }} />)}
         </AnimatePresence>
         {replying && (
           <Field postId={postId} parentId={item._id} placeholder={t("Reply to {name}…", { name: item.userId.userName })} autoFocus
@@ -119,7 +119,7 @@ export function Comments({ postId, postOwner, onCount }: { postId: string; postO
       <Field postId={postId} placeholder={t("Write a comment…")} onDone={(c) => { setList([...(list ?? []), c]); onCount(1); }} />
       {list === null && <div className="skeleton line" />}
       <AnimatePresence>
-        {list?.map((c) => <Item key={c._id} c={c} postId={postId} postOwner={postOwner} depth={0} onRemove={(id) => { setList(list.filter((x) => x._id !== id)); onCount(-1 - (c.repliesCount || 0)); }} />)}
+        {list?.filter((c) => c?.userId).map((c) => <Item key={c._id} c={c} postId={postId} postOwner={postOwner} depth={0} onRemove={(id) => { setList(list.filter((x) => x._id !== id)); onCount(-1 - (c.repliesCount || 0)); }} />)}
       </AnimatePresence>
     </div>
   );

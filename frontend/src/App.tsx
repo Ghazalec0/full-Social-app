@@ -9,7 +9,9 @@ import { Messages } from "./pages/Messages";
 import { Notifications } from "./pages/Notifications";
 import { Profile } from "./pages/Profile";
 import { Settings } from "./pages/Settings";
+import { Reels } from "./pages/Reels";
 import { useTheme } from "./lib/theme";
+import { Logo } from "./components/Logo";
 import { useI18n } from "./lib/i18n";
 
 const PostRoute = () => <PostPage id={useParams().id!} />;
@@ -17,9 +19,9 @@ const PostRoute = () => <PostPage id={useParams().id!} />;
 export default function App() {
   const { me, loading, error, reload } = useAuth();
   useTheme();
-  const { t } = useI18n();
-  if (loading) return <div className="splash"><div className="mark big pulse"><i /></div></div>;
-  if (error) return <div className="splash"><div className="card pad center"><h3>{t("Can't reach Lamma")}</h3><p className="muted">{t(error)}</p><button className="btn" onClick={reload}>{t("Try again")}</button></div></div>;
+  const { t, tErr } = useI18n();
+  if (loading) return <div className="splash"><Logo size={84} className="pulse" /></div>;
+  if (error) return <div className="splash"><div className="card pad center"><h3>{t("Can't reach Lamma")}</h3><p className="muted">{tErr(error)}</p><button className="btn" onClick={reload}>{t("Try again")}</button></div></div>;
   if (!me) return <AuthPage />;
   return (
     <LiveProvider>
@@ -28,6 +30,8 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="explore" element={<Explore />} />
           <Route path="saved" element={<Saved />} />
+          <Route path="reels" element={<Reels />} />
+          <Route path="reels/:id" element={<Reels />} />
           <Route path="friends" element={<Friends />} />
           <Route path="messages" element={<Messages />} />
           <Route path="messages/u/:userId" element={<Messages />} />

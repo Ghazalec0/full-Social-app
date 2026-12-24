@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
@@ -30,7 +31,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, [open, onClose]);
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div className="overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -40,7 +41,8 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 

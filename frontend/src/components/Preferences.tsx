@@ -9,7 +9,7 @@ export function Preferences({ className = "" }: { className?: string }) {
   return (
     <div className={`prefs ${className}`}>
       <button className="btn ghost sm" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={t("Switch language")}>
-        <Languages size={16} />{lang === "ar" ? "English" : "العربية"}
+        <Languages size={16} /><span className="lang-label">{lang === "ar" ? "English" : "العربية"}</span>
       </button>
       <button className="icon pref-theme" onClick={toggle} aria-label={t("Toggle dark mode")} title={dark ? t("Light mode") : t("Dark mode")}>
         {dark ? <Sun size={20} /> : <Moon size={20} />}

@@ -10,6 +10,7 @@ import { Avatar, Confirm, Empty, Menu, Skeleton } from "../components/ui";
 import { FriendButton } from "../components/FriendButton";
 import { Composer } from "../components/Composer";
 import { PostList } from "./Feed";
+import { ReelsGrid } from "../components/ReelsCarousel";
 import { useI18n } from "../lib/i18n";
 
 interface Data { user: User; friends: User[]; friendsCount: number; mutualCount: number; postsCount: number }
@@ -19,9 +20,9 @@ export function Profile() {
   const { id = "" } = useParams();
   const { me, reload } = useAuth();
   const { run } = useLive();
-  const { t } = useI18n();
+  const { t, tErr } = useI18n();
   const [data, setData] = useState<Data | null>(null);
-  const [tab, setTab] = useState<"posts" | "friends">("posts");
+  const [tab, setTab] = useState<"posts" | "reels" | "friends">("posts");
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
   const avatar = useRef<HTMLInputElement>(null);
@@ -37,7 +38,7 @@ export function Profile() {
     if (!file) return;
     if (await run(() => api(path, "POST", form({ [field]: file })), t("Photo updated"))) { await reload(); load(); }
   };
-  if (error) return <Empty title={t(error)} />;
+  if (error) return <Empty title={tErr(error)} />;
   if (!data) return <Skeleton n={2} />;
   const u = data.user;
 
@@ -57,7 +58,7 @@ export function Profile() {
           </div>
           <div className="grow">
             <h1>{u.userName}</h1>
-            {u.bio && <p dir="auto">{u.bio}</p>}
+            {u.bio && <p>{u.bio}</p>}
             <small className="muted">{t("{n} friends", { n: data.friendsCount })}{!isMe && data.mutualCount > 0 && ` · ${t("{n} mutual", { n: data.mutualCount })}`} · {t("{n} posts", { n: data.postsCount })}</small>
           </div>
           <div className="row wrap">
@@ -83,10 +84,12 @@ export function Profile() {
           </div>
         )}
         <div className="seg flat">
-          {(["posts", "friends"] as const).map((k) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{k === "posts" ? t("Posts") : t("Friends")}{tab === k && <motion.i layoutId="pseg" />}</button>)}
+          {(["posts", "reels", "friends"] as const).map((k) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{k === "posts" ? t("Posts") : k === "reels" ? t("Reels") : t("Friends")}{tab === k && <motion.i layoutId="pseg" />}</button>)}
         </div>
       </section>
-      {tab === "posts" ? (
+      {tab === "reels" ? (
+        <ReelsGrid userId={id} own={isMe} />
+      ) : tab === "posts" ? (
         <PostList key={`${id}-${version}`} query={`userId=${id}`} compose={false}
           empty={<Empty title={isMe ? t("You haven't posted yet") : t("No posts to show")}><p className="muted">{isMe ? t("Share your first moment.") : u.relation !== "friends" ? t("Friends-only posts are hidden until you're friends.") : ""}</p></Empty>} />
       ) : (

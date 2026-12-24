@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, Globe, Lock, MessageCircle, MoreHorizontal, Pencil, Repeat2, Trash2 } from "lucide-react";
 import { api, media } from "../lib/api";
@@ -13,13 +14,13 @@ import { User } from "../lib/types";
 import { Comments } from "./Comments";
 
 function Gallery({ files, onOpen }: { files: string[]; onOpen: (i: number) => void }) {
-  const { t } = useI18n();
+  const { t, n } = useI18n();
   return (
     <div className={`gallery g${Math.min(files.length, 4)}`}>
       {files.slice(0, 4).map((f, i) => (
         <button key={f} onClick={() => onOpen(i)} aria-label={t("Open photo")}>
           <img src={media(f)} alt="" loading="lazy" />
-          {i === 3 && files.length > 4 && <span className="more-count">+{files.length - 4}</span>}
+          {i === 3 && files.length > 4 && <span className="more-count">+{n(files.length - 4)}</span>}
         </button>
       ))}
     </div>
@@ -40,9 +41,9 @@ function Body({ post, light }: { post: Post; light?: boolean }) {
           </small>
         </div>
       </div>
-      {post.content && <p className="post-text" dir="auto">{post.content}</p>}
-      {!!post.attachments?.length && <Gallery files={post.attachments} onOpen={setView} />}
-      <AnimatePresence>
+      {post.content && <p className="post-text">{post.content}</p>}
+      {!!post.attachments?.length && <Gallery files={post.attachments.filter(Boolean)} onOpen={setView} />}
+      {createPortal(<AnimatePresence>
         {view !== null && (
           <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setView(null)}>
             <motion.img src={media(post.attachments![view])} alt="" initial={{ scale: 0.85 }} animate={{ scale: 1 }} />
@@ -51,7 +52,7 @@ function Body({ post, light }: { post: Post; light?: boolean }) {
             )}
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   );
 }
@@ -59,7 +60,7 @@ function Body({ post, light }: { post: Post; light?: boolean }) {
 export function PostCard({ post: initial, onDelete, onShared, open }: { post: Post; onDelete?: (id: string) => void; onShared?: (p: Post) => void; open?: boolean }) {
   const { me } = useAuth();
   const { run } = useLive();
-  const { t } = useI18n();
+  const { t, n } = useI18n();
   const [post, setPost] = useState(initial);
   const [comments, setComments] = useState(!!open);
   const [picker, setPicker] = useState(false);
@@ -81,7 +82,7 @@ export function PostCard({ post: initial, onDelete, onShared, open }: { post: Po
     const r = await api<{ saved: boolean }>(`/post/${post._id}/save`, "POST").catch(() => null);
     if (r) setPost({ ...post, saved: r.saved });
   };
-  const current = post.myReaction !== null ? REACTIONS[post.myReaction]! : null;
+  const current = post.myReaction !== null ? REACTIONS[post.myReaction] ?? null : null;
   const enter = () => { clearTimeout(timer.current); timer.current = window.setTimeout(() => setPicker(true), 350); };
   const leave = () => { clearTimeout(timer.current); timer.current = window.setTimeout(() => setPicker(false), 300); };
 
@@ -103,7 +104,7 @@ export function PostCard({ post: initial, onDelete, onShared, open }: { post: Po
       )}
       <div className="counts">
         <button disabled={!post.reactionsCount} aria-label={t("See who reacted")} onClick={() => { setReactors(null); setModal("reactions"); api(`/post/${post._id}/reactions`).then(setReactors).catch(() => setReactors([])); }}>
-          {post.topReactions.map((r) => REACTIONS[r]!.emoji).join("")} {post.reactionsCount > 0 && post.reactionsCount}
+          {(post.topReactions ?? []).map((r) => REACTIONS[r]?.emoji ?? "").join("")} {post.reactionsCount > 0 && n(post.reactionsCount)}
         </button>
         <button onClick={() => setComments(!comments)}>{t("{c} comments · {s} shares", { c: post.commentsCount, s: post.sharesCount })}</button>
       </div>
@@ -141,7 +142,7 @@ export function PostCard({ post: initial, onDelete, onShared, open }: { post: Po
         {reactors === null && <div className="skeleton line" />}
         {reactors?.length === 0 && <p className="muted">{t("No reactions yet.")}</p>}
         {reactors?.map((r) => (
-          <div key={r.user._id} className="user-row"><Avatar user={r.user} size={38} /><span className="grow">{r.user.userName}</span><span aria-label={t(REACTIONS[r.reaction]!.label)}>{REACTIONS[r.reaction]!.emoji}</span></div>
+          <div key={r.user._id} className="user-row"><Avatar user={r.user} size={38} /><span className="grow">{r.user.userName}</span><span aria-label={t(REACTIONS[r.reaction]?.label ?? "Like")}>{REACTIONS[r.reaction]?.emoji ?? "👍"}</span></div>
         ))}
       </Modal>
       <Modal open={modal === "share"} title={t("Share this post")} onClose={() => setModal(null)}>

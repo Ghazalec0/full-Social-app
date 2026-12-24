@@ -3,7 +3,7 @@ import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useLive } from "../context/LiveContext";
 import { useTheme } from "../lib/theme";
-import { useI18n } from "../lib/i18n";
+import { toLatinDigits, useI18n } from "../lib/i18n";
 import { User } from "../lib/types";
 import { Avatar } from "../components/ui";
 import { useEffect } from "react";
@@ -12,7 +12,7 @@ export function Settings() {
   const { me, reload } = useAuth();
   const { run } = useLive();
   const { dark, toggle } = useTheme();
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, setLang, n } = useI18n();
   const [p, setP] = useState({ userName: me?.userName ?? "", bio: me?.bio ?? "", phoneNumber: me?.phoneNumber ?? "", gender: String(me?.gender ?? 0) });
   const [pw, setPw] = useState({ oldPassword: "", newPassword: "" });
   const [blocked, setBlocked] = useState<User[] | null>(null);
@@ -34,9 +34,9 @@ export function Settings() {
       <form className="card pad stack" onSubmit={save}>
         <h3>{t("Profile")}</h3>
         <label>{t("Name")}<input required minLength={2} maxLength={20} value={p.userName} onChange={(e) => setP({ ...p, userName: e.target.value })} /></label>
-        <label>{t("Bio")}<textarea dir="auto" maxLength={160} rows={2} value={p.bio} onChange={(e) => setP({ ...p, bio: e.target.value })} /><small className="muted">{p.bio.length}/160</small></label>
+        <label>{t("Bio")}<textarea dir="auto" maxLength={160} rows={2} value={p.bio} onChange={(e) => setP({ ...p, bio: e.target.value })} /><small className="muted">{n(p.bio.length)}/{n(160)}</small></label>
         <div className="grid2">
-          <label>{t("Phone")}<input value={p.phoneNumber} placeholder="01012345678" onChange={(e) => setP({ ...p, phoneNumber: e.target.value })} /></label>
+          <label>{t("Phone")}<input value={p.phoneNumber} placeholder={n("01012345678")} onChange={(e) => setP({ ...p, phoneNumber: toLatinDigits(e.target.value) })} /></label>
           <label>{t("Gender")}<select value={p.gender} onChange={(e) => setP({ ...p, gender: e.target.value })}><option value="0">{t("Male")}</option><option value="1">{t("Female")}</option></select></label>
         </div>
         <div className="row end"><button className="btn">{t("Save changes")}</button></div>

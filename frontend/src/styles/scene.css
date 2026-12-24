@@ -6,4 +6,4 @@
 .auth-card .alt { text-align: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .auth-card > div > .link { display: block; margin: 14px auto 0; }
 .back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; margin-bottom: 10px; }
 .otp { letter-spacing: .6em; text-align: center; font-size: 1.4rem; font-weight: 600; }
-@media (max-width: 860px) { .auth { grid-template-columns: 1fr; gap: 20px; padding: 28px 16px; align-content: center; } .auth-hero { text-align: center; } .auth-hero p { margin: 0 auto; font-size: 1.2rem; } .auth-hero .mark { display: none; } .auth-hero h1 { margin: 0 0 6px; } }
+@media (max-width: 860px) { .auth { grid-template-columns: 1fr; gap: 20px; padding: 28px 16px; align-content: center; } .auth-hero { text-align: center; } .auth-hero p { margin: 0 auto; font-size: 1.2rem; } .auth-hero .hero-logo { display: none; } .auth-hero h1 { margin: 0 0 6px; } }

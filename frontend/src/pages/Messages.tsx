@@ -22,7 +22,7 @@ export function Messages() {
   const { userId, groupId } = useParams();
   const { me } = useAuth();
   const { refresh, online } = useLive();
-  const { t, lang } = useI18n();
+  const { t, lang, n } = useI18n();
   const nav = useNavigate();
   const [chats, setChats] = useState<Chat[] | null>(null);
   const [newGroup, setNewGroup] = useState(false);
@@ -41,7 +41,7 @@ export function Messages() {
         <header className="row between"><h2>{t("Chats")}</h2><button className="icon" aria-label={t("New group")} onClick={() => setNewGroup(true)}><Plus size={20} /></button></header>
         {!chats && <div className="skeleton line" />}
         {chats?.length === 0 && <p className="muted pad">{t("No conversations yet. Open a friend's profile and tap Message, or start a group with +.")}</p>}
-        {chats?.map((c, i) => {
+        {chats?.filter((c) => c.participants?.length).map((c, i) => {
           const peer = peerOf(c, me!._id);
           const href = c.chatType === "group" ? `/messages/g/${c._id}` : `/messages/u/${peer?._id}`;
           const on = c._id === groupId || peer?._id === userId;
@@ -51,9 +51,9 @@ export function Messages() {
                 {c.chatType === "group" ? <GroupAvatar chat={c} /> : <Avatar user={peer} size={48} link={false} />}
                 <div className="grow">
                   <b>{titleOf(c, me!._id)}</b>
-                  <small className={`block ${c.unread ? "strong" : "muted"}`} dir="auto">{c.lastMessage ? `${c.lastMessage.sender._id === me!._id ? t("You: ") : ""}${c.lastMessage.deleted ? t("This message was deleted") : c.lastMessage.content || t("📷 Photo")}` : t("New group")}</small>
+                  <small className={`block ${c.unread ? "strong" : "muted"}`}>{c.lastMessage ? `${c.lastMessage.sender._id === me!._id ? t("You: ") : ""}${c.lastMessage.deleted ? t("This message was deleted") : c.lastMessage.content || t("📷 Photo")}` : t("New group")}</small>
                 </div>
-                <div className="end-col">{c.lastMessage && <small className="muted">{ago(c.lastMessage.createdAt, lang)}</small>}{!!c.unread && <b className="badge static">{c.unread}</b>}</div>
+                <div className="end-col">{c.lastMessage && <small className="muted">{ago(c.lastMessage.createdAt, lang)}</small>}{!!c.unread && <b className="badge static">{n(c.unread)}</b>}</div>
               </Link>
             </motion.div>
           );
@@ -71,7 +71,7 @@ export function Messages() {
 function Thread({ userId, groupId, onChanged }: { userId?: string; groupId?: string; onChanged: () => void }) {
   const { me, friends } = useAuth();
   const { socket, online, run } = useLive();
-  const { t, lang } = useI18n();
+  const { t, lang, tErr } = useI18n();
   const nav = useNavigate();
   const [chat, setChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -88,7 +88,7 @@ function Thread({ userId, groupId, onChanged }: { userId?: string; groupId?: str
 
   useEffect(() => {
     api<{ chat: Chat; messages: Message[] }>(groupId ? `/chat/group/${groupId}` : `/chat/${userId}`)
-      .then((r) => { setChat(r.chat); setMessages(r.messages); api(`/chat/read/${r.chat._id}`, "PATCH").then(onChanged); })
+      .then((r) => { setChat({ ...r.chat, participants: r.chat.participants.filter(Boolean), admin: r.chat.admin?.filter(Boolean) }); setMessages(r.messages.filter((m) => m?.sender)); api(`/chat/read/${r.chat._id}`, "PATCH").then(onChanged); })
       .catch((e) => setError(e.message));
   }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length, typing]);
@@ -105,7 +105,7 @@ function Thread({ userId, groupId, onChanged }: { userId?: string; groupId?: str
   useSocketEvent("messageUpdated", (m: Message) => { if (m.chat === chat?._id) setMessages((l) => l.map((x) => (x._id === m._id ? { ...x, ...m } : x))); });
   useSocketEvent("messageDeleted", (e: { _id: string; chat: string }) => { if (e.chat === chat?._id) setMessages((l) => l.map((x) => (x._id === e._id ? { ...x, deleted: true, content: "", attachment: undefined } : x))); });
   useSocketEvent("messagesRead", (e: { chatId: string; userId: string }) => { if (e.chatId === chat?._id && e.userId !== me!._id) setSeen(true); });
-  useSocketEvent("chatUpdated", (e: { chatId: string }) => { if (e.chatId === chat?._id) api<any>(groupId ? `/chat/group/${groupId}` : `/chat/${userId}`).then((r) => setChat(r.chat)).catch(() => nav("/messages")); });
+  useSocketEvent("chatUpdated", (e: { chatId: string }) => { if (e.chatId === chat?._id) api<any>(groupId ? `/chat/group/${groupId}` : `/chat/${userId}`).then((r) => setChat({ ...r.chat, participants: r.chat.participants.filter(Boolean), admin: r.chat.admin?.filter(Boolean) })).catch(() => nav("/messages")); });
 
   const saveEdit = async () => {
     const text = editing?.text.trim();
@@ -139,7 +139,7 @@ function Thread({ userId, groupId, onChanged }: { userId?: string; groupId?: str
     typingTimer.current = window.setTimeout(() => socket?.emit("typing", { sendTo: userId, groupId, isTyping: false }), 1800);
   };
 
-  if (error) return <Empty title={t(error)}><Link to="/messages" className="btn sm">{t("Back to chats")}</Link></Empty>;
+  if (error) return <Empty title={tErr(error)}><Link to="/messages" className="btn sm">{t("Back to chats")}</Link></Empty>;
   if (!chat) return <div className="skeleton fill" />;
   const peer = peerOf(chat, me!._id);
   const isAdmin = chat.admin?.some((a) => a._id === me!._id);
@@ -172,7 +172,7 @@ function Thread({ userId, groupId, onChanged }: { userId?: string; groupId?: str
               <motion.div key={m._id} layout="position" className={`msg ${own ? "own" : ""}`} initial={{ opacity: 0, y: 14, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 28 }}>
                 {!own && groupId && <Avatar user={m.sender} size={28} />}
                 {m.deleted ? (
-                  <div className="b gone"><p dir="auto">{t("This message was deleted")}</p></div>
+                  <div className="b gone"><p>{t("This message was deleted")}</p></div>
                 ) : (
                   <>
                     <div className="b">
@@ -185,7 +185,7 @@ function Thread({ userId, groupId, onChanged }: { userId?: string; groupId?: str
                           <div className="row end"><button className="btn sm ghost" onClick={() => setEditing(null)}>{t("Cancel")}</button><button className="btn sm" disabled={!editing.text.trim()} onClick={saveEdit}>{t("Save")}</button></div>
                         </div>
                       ) : (
-                        m.content && <p dir="auto">{m.content}</p>
+                        m.content && <p>{m.content}</p>
                       )}
                       <time>{m.edited && <span>{t("edited")} · </span>}{clock(m.createdAt, lang)}</time>
                     </div>

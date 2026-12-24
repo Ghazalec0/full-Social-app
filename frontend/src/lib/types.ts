@@ -67,7 +67,24 @@ export interface Notice {
   _id: string;
   type: string;
   sender: User;
-  post?: string;
+  post?: { _id: string; content?: string; attachments?: string[] } | null;
+  comment?: { _id: string; content?: string } | null;
+  story?: { _id: string; text?: string; image?: string } | null;
+  reel?: { _id: string; caption?: string; thumbnail?: string } | null;
   read: boolean;
+  createdAt: string;
+}
+export interface Reel {
+  _id: string;
+  userId: User;
+  video: string;
+  thumbnail?: string;
+  caption?: string;
+  duration: number;
+  viewsCount: number;
+  reactionsCount: number;
+  commentsCount: number;
+  sharesCount: number;
+  myReaction: number | null;
   createdAt: string;
 }

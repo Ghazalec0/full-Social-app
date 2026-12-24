@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Bookmark, Compass, Home, LogOut, MessageCircle, Search, Settings, Users } from "lucide-react";
+import { Bell, Bookmark, Clapperboard, Compass, Home, LogOut, MessageCircle, Search, Settings, Users } from "lucide-react";
 import { api } from "../lib/api";
 import { User } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
@@ -10,10 +10,14 @@ import { Avatar } from "./ui";
 import { FriendButton } from "./FriendButton";
 import { useI18n } from "../lib/i18n";
 import { Preferences } from "./Preferences";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { Suggestions } from "./Suggestions";
+import { Logo } from "./Logo";
 
 const NAV = [
   { to: "/", icon: Home, label: "Home" },
   { to: "/explore", icon: Compass, label: "Explore" },
+  { to: "/reels", icon: Clapperboard, label: "Reels" },
   { to: "/friends", icon: Users, label: "Friends", badge: "requests" },
   { to: "/messages", icon: MessageCircle, label: "Messages", badge: "unreadMessages" },
   { to: "/notifications", icon: Bell, label: "Alerts", badge: "unreadNotices" },
@@ -53,14 +57,17 @@ function SearchBox() {
 export function Layout() {
   const { me, logout } = useAuth();
   const live = useLive();
+  const { n: num } = useI18n();
   const { t } = useI18n();
   const loc = useLocation();
-  const wide = loc.pathname.startsWith("/messages");
+  const reels = loc.pathname.startsWith("/reels");
+  const wide = loc.pathname.startsWith("/messages") || reels;
+  const showSide = !wide && loc.pathname !== "/explore"; // في الإكسبلور الاقتراحات جوه الصفحة نفسها
 
   return (
     <div className="app">
       <header className="topbar">
-        <NavLink to="/" className="brand"><span className="mark"><i /></span>lamma</NavLink>
+        <NavLink to="/" className="brand"><Logo size={36} />lamma</NavLink>
         <SearchBox />
         <nav className="tabs" aria-label={t("Main")}>
           {NAV.map(({ to, icon: Icon, label, ...rest }) => {
@@ -71,7 +78,7 @@ export function Layout() {
                   <>
                     <Icon size={22} />
                     <span className="lbl">{t(label)}</span>
-                    <AnimatePresence>{n > 0 && <motion.b className="badge" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} key={n}>{n > 9 ? "9+" : n}</motion.b>}</AnimatePresence>
+                    <AnimatePresence>{n > 0 && <motion.b className="badge" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} key={n}>{n > 9 ? `${num(9)}+` : num(n)}</motion.b>}</AnimatePresence>
                     {isActive && <motion.i layoutId="tab-ink" className="ink" />}
                   </>
                 )}
@@ -84,7 +91,7 @@ export function Layout() {
           <NavLink to={`/u/${me?._id}`} aria-label={t("My profile")}><Avatar user={me!} size={36} link={false} /></NavLink>
         </div>
       </header>
-      <div className={`shell ${wide ? "wide" : ""}`}>
+      <div className={`shell ${wide ? "wide" : ""} ${reels ? "reels" : ""}`}>
         <aside className="side left">
           <nav className="card menu-card">
             <NavLink to={`/u/${me?._id}`} className="side-link profile"><Avatar user={me!} size={40} link={false} /><b>{me?.userName}</b></NavLink>
@@ -95,30 +102,11 @@ export function Layout() {
         </aside>
         <AnimatePresence mode="wait">
           <motion.main key={loc.pathname.split("/")[1]} className="main" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-            <Outlet />
+            <ErrorBoundary resetKey={loc.pathname}><Outlet /></ErrorBoundary>
           </motion.main>
         </AnimatePresence>
-        {!wide && <aside className="side right"><Suggestions /></aside>}
+        {showSide && <aside className="side right"><Suggestions /></aside>}
       </div>
     </div>
-  );
-}
-
-export function Suggestions() {
-  const { t } = useI18n();
-  const [list, setList] = useState<User[] | null>(null);
-  useEffect(() => { api<User[]>("/user/suggestions").then(setList).catch(() => setList([])); }, []);
-  if (!list?.length) return null;
-  return (
-    <section className="card pad">
-      <h3>{t("People you may know")}</h3>
-      {list.slice(0, 5).map((u) => (
-        <div key={u._id} className="user-row">
-          <Avatar user={u} size={42} />
-          <div className="grow"><b>{u.userName}</b>{!!u.mutual && <small className="muted block">{t("{n} mutual", { n: u.mutual })}</small>}</div>
-          <FriendButton user={u} />
-        </div>
-      ))}
-    </section>
   );
 }

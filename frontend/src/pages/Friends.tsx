@@ -16,7 +16,7 @@ type Req = { _id: string; sender: User; receiver: User };
 export function Friends() {
   const { friends, me } = useAuth();
   const { requests, online } = useLive();
-  const { t } = useI18n();
+  const { t, n } = useI18n();
   const [tab, setTab] = useState<(typeof TABS)[number]>("requests");
   const [reqs, setReqs] = useState<{ incoming: Req[]; outgoing: Req[] } | null>(null);
   const [people, setPeople] = useState<User[] | null>(null);
@@ -27,7 +27,7 @@ export function Friends() {
   const row = (u: User, extra: React.ReactNode) => (
     <motion.div layout key={u._id} className="card user-row big" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -40 }}>
       <Avatar user={u} size={56} />
-      <div className="grow"><Link to={`/u/${u._id}`} className="name">{u.userName}</Link>{!!u.mutual && <small className="muted block">{t("{n} mutual friends", { n: u.mutual })}</small>}{u.bio && <small className="muted block" dir="auto">{u.bio}</small>}</div>
+      <div className="grow"><Link to={`/u/${u._id}`} className="name">{u.userName}</Link>{!!u.mutual && <small className="muted block">{t("{n} mutual friends", { n: u.mutual })}</small>}{u.bio && <small className="muted block">{u.bio}</small>}</div>
       {extra}
     </motion.div>
   );
@@ -38,7 +38,7 @@ export function Friends() {
       <div className="seg" role="tablist">
         {TABS.map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>
-            {k === "requests" ? `${t("Requests")}${requests ? ` (${requests})` : ""}` : k === "friends" ? t("All friends ({n})", { n: friends.length }) : t("Discover")}
+            {k === "requests" ? `${t("Requests")}${requests ? ` (${n(requests)})` : ""}` : k === "friends" ? t("All friends ({n})", { n: friends.length }) : t("Discover")}
             {tab === k && <motion.i layoutId="seg" />}
           </button>
         ))}
@@ -46,10 +46,10 @@ export function Friends() {
       {tab === "requests" && (
         <>
           {!reqs && <Skeleton n={2} />}
-          <AnimatePresence>{reqs?.incoming.map((r) => row({ ...r.sender, relation: "received", requestId: r._id }, <FriendButton user={{ ...r.sender, relation: "received", requestId: r._id }} onChange={reload} />))}</AnimatePresence>
+          <AnimatePresence>{reqs?.incoming.filter((r) => r.sender).map((r) => row({ ...r.sender, relation: "received", requestId: r._id }, <FriendButton user={{ ...r.sender, relation: "received", requestId: r._id }} onChange={reload} />))}</AnimatePresence>
           {reqs && !reqs.incoming.length && <Empty title={t("No pending requests")}><p className="muted">{t("When someone adds you, it'll show up here.")}</p></Empty>}
-          {!!reqs?.outgoing.length && <h3 className="sub">{t("Sent by you")}</h3>}
-          <AnimatePresence>{reqs?.outgoing.map((r) => row(r.receiver, <FriendButton user={{ ...r.receiver, relation: "sent", requestId: r._id }} onChange={reload} />))}</AnimatePresence>
+          {!!reqs?.outgoing.filter((r) => r.receiver).length && <h3 className="sub">{t("Sent by you")}</h3>}
+          <AnimatePresence>{reqs?.outgoing.filter((r) => r.receiver).map((r) => row(r.receiver, <FriendButton user={{ ...r.receiver, relation: "sent", requestId: r._id }} onChange={reload} />))}</AnimatePresence>
         </>
       )}
       {tab === "friends" && (

@@ -6,6 +6,7 @@ import { User } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import { useLive } from "../context/LiveContext";
 import { Confirm } from "./ui";
+import { invalidateSuggestions } from "../lib/suggestions";
 import { useI18n } from "../lib/i18n";
 
 export function FriendButton({ user, onChange }: { user: User; onChange?: () => void }) {
@@ -26,7 +27,7 @@ export function FriendButton({ user, onChange }: { user: User; onChange?: () => 
       setState({ relation, requestId });
     }, done);
     setBusy(false);
-    if (ok) { reload(); refresh(); onChange?.(); }
+    if (ok) { invalidateSuggestions(); reload(); refresh(); onChange?.(); }
   };
 
   const button = (cls: string, icon: React.ReactNode, label: string, onClick: () => void) => (

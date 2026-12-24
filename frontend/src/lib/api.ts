@@ -1,4 +1,6 @@
-export const API = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
+// في التطوير بنستخدم localhost:3000 تلقائي. في الـ production لازم VITE_API_URL يتحدد (مثلاً في Vercel > Settings > Environment Variables)
+export const API = ((import.meta.env.VITE_API_URL as string | undefined) || (import.meta.env.DEV ? "http://localhost:3000" : "")).replace(/\/$/, "");
+export const API_MISSING = "The API address isn't configured. Set VITE_API_URL to your backend URL and redeploy.";
 
 export const tokens = {
   get access() { return localStorage.getItem("lamma.access"); },
@@ -35,6 +37,7 @@ export function refreshSession(): Promise<boolean> {
 }
 
 export async function api<T = any>(path: string, method = "GET", body?: unknown, retry = true): Promise<T> {
+  if (!API) throw new ApiError(API_MISSING, 0);
   const form = body instanceof FormData;
   let res: Response;
   try {

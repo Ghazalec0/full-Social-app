@@ -15,6 +15,10 @@ export const NOTICE_TEXT: Record<string, string> = {
   mention: "mentioned you",
   share: "shared your post",
   group: "added you to a group",
+  story_reaction: "reacted to your story",
+  reel_reaction: "reacted to your reel",
+  reel_comment: "commented on your reel",
+  story_reply: "replied to your story",
 };
 
 interface Live {
@@ -45,7 +49,7 @@ export function useSocketEvent(event: string, handler: (data: any) => void) {
 
 export function LiveProvider({ children }: { children: ReactNode }) {
   const { me, reload } = useAuth();
-  const { t } = useI18n();
+  const { t, tErr } = useI18n();
   const tRef = useRef(t);
   tRef.current = t;
   const [socket, setSocket] = useState<Socket | null>(null);
@@ -84,7 +88,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, [push]);
 
   useEffect(() => {
-    if (!me?._id) return;
+    if (!me?._id || !API) return;
     refresh();
     const s = io(API, { auth: (cb) => cb({ authorization: tokens.access }) });
     s.on("connect", refresh);
@@ -100,7 +104,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       }),
     );
     s.on("notification", (n: Notice) => {
-      const text = `${n.sender.userName} ${tRef.current(NOTICE_TEXT[n.type] ?? "")}`;
+      const text = `\u2068${n.sender.userName}\u2069 ${tRef.current(NOTICE_TEXT[n.type] ?? "")}`;
       push(text, "ok", media(n.sender.profilePicture));
       if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification("Lamma", { body: text });
       if (n.type === "friend_accept") {
@@ -111,7 +115,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     });
     s.on("newMessage", (m) => {
       if (m.sender._id !== me._id) {
-        if (!location.pathname.startsWith("/messages")) push(`${m.sender.userName}: ${m.content || tRef.current("sent a photo")}`, "ok", media(m.sender.profilePicture));
+        if (!location.pathname.startsWith("/messages")) push(`\u2068${m.sender.userName}\u2069: ${m.content || tRef.current("sent a photo")}`, "ok", media(m.sender.profilePicture));
         setTimeout(refresh, 600);
       }
     });
@@ -129,7 +133,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           {toasts.map((x) => (
             <motion.div key={x.id} layout className={`toast ${x.tone}`} initial={{ opacity: 0, x: 60, scale: 0.9 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: 60 }}>
               {x.image && <img src={x.image} alt="" />}
-              <span dir="auto">{t(x.text)}</span>
+              <span>{x.tone === "error" ? tErr(x.text) : t(x.text)}</span>
             </motion.div>
           ))}
         </AnimatePresence>

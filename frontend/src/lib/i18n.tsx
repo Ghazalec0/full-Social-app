@@ -60,6 +60,22 @@ const ar: Record<string, string> = {
   "Delete this conversation with {name}?": "حذف المحادثة مع {name}؟", "Delete for both": "حذف للطرفين", "Conversation deleted": "تم حذف المحادثة", "Clear this chat on your side only?": "مسح هذه المحادثة عندك فقط؟", "Chat cleared": "تم مسح المحادثة",
   Group: "مجموعة", "Group photo updated": "تم تحديث صورة المجموعة", "Group name": "اسم المجموعة", Rename: "إعادة تسمية", "Group renamed": "تمت إعادة تسمية المجموعة", Members: "الأعضاء", admin: "مشرف", "Remove {name}": "إزالة {name}",
   "Member removed": "تمت إزالة العضو", "Add friends": "إضافة أصدقاء", "Add some friends first, then you can chat with them together.": "أضف بعض الأصدقاء أولاً لتتحدثوا معاً.", "Create group": "إنشاء مجموعة", "Group created": "تم إنشاء المجموعة",
+  "This page hit an unexpected problem. The rest of the app still works.": "حدثت مشكلة غير متوقعة في هذه الصفحة. باقي التطبيق يعمل بشكل طبيعي.",
+  "The API address isn't configured. Set VITE_API_URL to your backend URL and redeploy.": "عنوان الـ API غير مضبوط. ضع رابط الباك إند في VITE_API_URL ثم أعد النشر.",
+  "↩ Story: {text}": "↩ رد على القصة: {text}",
+  // stories / notifications / reels
+  "Add some friends first.": "أضف بعض الأصدقاء أولاً.", All: "الكل", "Be the first to share a reel.": "كن أول من يشارك ريلز.", "Change video": "تغيير الفيديو", "Choose a video": "اختر فيديو",
+  Comments: "التعليقات", Create: "إنشاء", "Create reel": "إنشاء ريلز", "Delete all notifications": "حذف كل الإشعارات", "Delete all notifications?": "حذف كل الإشعارات؟",
+  "Delete read notifications": "حذف الإشعارات المقروءة", "Delete read notifications?": "حذف الإشعارات المقروءة؟", "Delete reel": "حذف الريل", "Delete this notification": "حذف هذا الإشعار", "Delete this reel?": "حذف هذا الريل؟",
+  "Disappears after 24 hours": "يختفي بعد 24 ساعة", Earlier: "الأقدم", "Expires in {time}": "ينتهي خلال {time}", "Link copied": "تم نسخ الرابط", "Mark as read": "تعليم كمقروء", "Mark as unread": "تعليم كغير مقروء",
+  Mute: "كتم الصوت", Unmute: "تشغيل الصوت", New: "جديدة", "Next reel": "الريل التالي", "Previous reel": "الريل السابق", "No comments yet. Start the conversation.": "لا توجد تعليقات بعد. ابدأ الحوار.",
+  "No one has seen this story yet.": "لم يشاهد أحد هذه القصة بعد.", "No reels yet": "لا توجد ريلز بعد", "No reels yet. Be the first to share one!": "لا توجد ريلز بعد. كن أول من يشارك ريلز!", "No unread notifications": "لا توجد إشعارات غير مقروءة",
+  "Notification options": "خيارات الإشعار", Play: "تشغيل", "React to story": "التفاعل مع القصة", "Reel deleted": "تم حذف الريل", Reels: "ريلز", "Reels can be up to {s} seconds": "مدة الريلز حتى {s} ثانية",
+  "See all": "عرض الكل", "See more comments": "عرض المزيد من التعليقات", "See previous notifications": "عرض الإشعارات السابقة", Seek: "التقدم في الفيديو", "Seen by": "شاهده", "Share reel": "مشاركة الريل",
+  "The video must be smaller than {n} MB": "يجب أن يكون حجم الفيديو أقل من {n} ميجابايت", "This video can't be played": "تعذر تشغيل هذا الفيديو", Unread: "غير مقروءة", "Up to {s} seconds and {n} MB": "حتى {s} ثانية و{n} ميجابايت",
+  "Uploading…": "جارٍ الرفع…", "Who can see your story": "من يمكنه رؤية قصتك", "Write a caption…": "اكتب وصفاً…", "Your reel is live": "تم نشر الريل", "and 1 other": "وشخص آخر", "and {n} others": "و{n} آخرين",
+  "Close friends": "الأصدقاء المقرّبون", "Specific friends": "أصدقاء محددون", "All your friends can see it": "كل أصدقائك يمكنهم رؤيتها", "Only people on your close friends list": "فقط من في قائمة المقرّبين", "Only the friends you choose": "فقط الأصدقاء الذين تختارهم",
+  "reacted to your comment": "تفاعل مع تعليقك", "reacted to your post": "تفاعل مع منشورك", "reacted to your story": "تفاعل مع قصتك", "reacted to your reel": "تفاعل مع الريل الخاص بك", "commented on your reel": "علّق على الريل الخاص بك", "replied to your story": "رد على قصتك",
   // message edit / delete
   "Message options": "خيارات الرسالة", "Edit message": "تعديل الرسالة", "Delete message": "حذف الرسالة", "Delete for me": "حذف عندي فقط", "Delete this message?": "حذف هذه الرسالة؟",
   "Message deleted": "تم حذف الرسالة", "This message was deleted": "تم حذف هذه الرسالة", edited: "معدّلة", "Delete conversation": "حذف المحادثة",
@@ -75,7 +91,46 @@ const ar: Record<string, string> = {
   "Email already exists": "البريد الإلكتروني مسجّل بالفعل", "session expired, login again": "انتهت الجلسة، سجّل الدخول مجدداً", "Server Error": "خطأ في السيرفر",
 };
 
-interface I18n { lang: Lang; setLang: (l: Lang) => void; t: (key: string, vars?: Record<string, string | number>) => string; }
+// رسائل الباك إند (بتتقارن بعد lowercase)
+const serverAr: Record<string, string> = {
+  "add a photo or some text": "أضف صورة أو نصاً", "admins only": "للمشرفين فقط", "chat not found or you are not a member": "المحادثة غير موجودة أو لست عضواً فيها",
+  "comment is empty": "التعليق فارغ", "comment not found": "التعليق غير موجود", "content or attachments must be provided": "اكتب نصاً أو أضف صورة",
+  "friends-only posts can't be shared": "لا يمكن مشاركة منشورات الأصدقاء فقط", "image is required": "الصورة مطلوبة", "picture is required": "الصورة مطلوبة",
+  "invalid or expired token": "الجلسة غير صالحة أو منتهية", "token is required": "يجب تسجيل الدخول أولاً", "not a group": "هذه ليست مجموعة", "notification not found": "الإشعار غير موجود",
+  "only jpg, png, webp and gif images are allowed": "يُسمح بملفات الصور فقط", "reply belongs to another post": "هذا الرد يخص منشوراً آخر", "story not found": "القصة غير موجودة",
+  "user already exists": "المستخدم موجود بالفعل", "user not found, please signup": "المستخدم غير موجود، أنشئ حساباً أولاً", "you are not allowed to delete this comment": "غير مسموح لك بحذف هذا التعليق",
+  "you are not friends": "أنتما لستما صديقين", "you can only add your friends": "يمكنك إضافة أصدقائك فقط", "you can't block yourself": "لا يمكنك حظر نفسك", "you can't chat with yourself": "لا يمكنك مراسلة نفسك",
+  "file not found": "الملف غير موجود", "request already exists": "الطلب موجود بالفعل", "request not found": "الطلب غير موجود", "you are not allowed to accept request": "غير مسموح لك بقبول هذا الطلب",
+  "not allowed to send request to yourself": "لا يمكنك إرسال طلب لنفسك", "request not found or you are not allowed to decline this request": "الطلب غير موجود أو غير مسموح لك برفضه",
+  "you are already friends": "أنتما أصدقاء بالفعل", "you are not allowed to remove yourself": "لا يمكنك إزالة نفسك", "email is required": "البريد الإلكتروني مطلوب", "invalid gender": "النوع غير صالح",
+  "username is required": "الاسم مطلوب", "password needs 8+ characters with upper, lower, number and one of @#$%!?&": "كلمة المرور تحتاج 8 أحرف أو أكثر مع حرف كبير وصغير ورقم ورمز",
+  "enter a valid egyptian mobile number": "أدخل رقم موبايل مصري صحيح", "invalid email address": "البريد الإلكتروني غير صالح", "email already exists": "البريد الإلكتروني مسجّل بالفعل",
+  "choose at least one friend who can see this story": "اختر صديقاً واحداً على الأقل ليشاهد القصة", "you have no close friends yet": "ليس لديك أصدقاء مقرّبون بعد، أضفهم من ملفاتهم الشخصية",
+  "you can't react to your own story": "لا يمكنك التفاعل مع قصتك", "video is required": "الفيديو مطلوب", "only mp4, webm and mov videos are allowed": "يُسمح بملفات الفيديو فقط",
+  "reel not found": "الريل غير موجود", "nothing to delete": "لا يوجد شيء للحذف",
+  "file too large": "حجم الملف كبير جداً", "too many files": "عدد الملفات كبير", "unexpected field": "ملف غير متوقع",
+};
+const serverRules: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^too small: expected string to have >=(\d+) characters?$/i, (m) => `قصير جداً: الحد الأدنى ${m[1]} أحرف`],
+  [/^too big: expected string to have <=(\d+) characters?$/i, (m) => `طويل جداً: الحد الأقصى ${m[1]} حرفاً`],
+  [/^invalid input: expected \w+, received undefined$/i, () => "هذا الحقل مطلوب"],
+  [/^invalid (input|option|string|format|value)\b.*/i, () => "قيمة غير صالحة"],
+  [/^[\w ]+ not found$/i, () => "غير موجود"],
+];
+const HINDI = "٠١٢٣٤٥٦٧٨٩";
+const toHindi = (s: string) => s.replace(/\d/g, (d) => HINDI[+d]!);
+export const toLatinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String(HINDI.indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+const hasLatin = (s: string) => /[A-Za-z]/.test(s);
+
+interface I18n {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: string, vars?: Record<string, string | number>) => string;
+  /** رقم بالأرقام المناسبة للغة (٠١٢ في العربي) */
+  n: (v: number | string) => string;
+  /** ترجمة رسالة خطأ جاية من السيرفر */
+  tErr: (message: string) => string;
+}
 const Ctx = createContext<I18n>(null!);
 export const useI18n = () => useContext(Ctx);
 
@@ -87,10 +142,31 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("lamma.lang", lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = "Lamma";
   }, [lang]);
-  const value = useMemo<I18n>(() => ({
-    lang, setLang,
-    t: (key, vars) => (lang === "ar" ? ar[key] ?? key : key).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? `{${k}}`)),
-  }), [lang]);
+  const value = useMemo<I18n>(() => {
+    const n = (v: number | string) => (lang === "ar" ? toHindi(String(v)) : String(v));
+    return {
+      lang, setLang, n,
+      // الأرقام في القالب بتتحول للعربي، والمتغيرات الرقمية كمان. النصوص (أسماء/إيميلات) بتفضل زي ما هي ومعزولة
+      t: (key, vars) => {
+        const tpl = lang === "ar" ? toHindi(ar[key] ?? key) : key;
+        return tpl.replace(/\{(\w+)\}/g, (_, k) => {
+          const raw = vars?.[k];
+          if (raw === undefined) return `{${k}}`;
+          if (lang !== "ar") return String(raw);
+          return typeof raw === "number" ? toHindi(String(raw)) : `\u2068${raw}\u2069`;
+        });
+      },
+      tErr: (message) => {
+        if (lang !== "ar") return message;
+        const lower = message.toLowerCase();
+        const hit = ar[message] ?? serverAr[lower];
+        if (hit) return toHindi(hit);
+        for (const [re, fn] of serverRules) { const m = message.match(re); if (m) return fn(m); }
+        return hasLatin(message) ? "حدث خطأ ما" : message; // مفيش حرف إنجليزي يظهر في العربي
+      },
+    };
+  }, [lang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
